@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Humand Préstamos</title>
+  <meta name="description" content="Solicitá tu préstamo en minutos. Sin trámites, sin papelería." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body style="background:#F2F2F7; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useCallback } = React;
+
+    // ─── Config ──────────────────────────────────────────────────────────────
+    const MIN = 1000;
+    const MAX = 4543;
+    const WEEKLY_RATE = 0.0320;
+    const IVA = 0.16;
+    const DEFAULT_AMOUNT = 3000;
+    const DEFAULT_WEEKS = 4;
+
+    function calcCuota(amount, weeks) {
+      const r = WEEKLY_RATE;
+      const cuota = amount * (r * Math.pow(1 + r, weeks)) / (Math.pow(1 + r, weeks) - 1);
+      return cuota * (1 + IVA);
+    }
+
+    // ─── Step indicator ───────────────────────────────────────────────────────
+    function Steps({ current }) {
+      return (
+        <div style={{ display: "flex", gap: 6, marginBottom: 24 }}>
+          {[1, 2, 3].map(i => (
+            <div key={i} style={{
+              flex: 1, height: 4, borderRadius: 9999,
+              background: i <= current ? "#4B5FD6" : "#E5E5EA",
+              transition: "background 0.3s"
+            }} />
+          ))}
+        </div>
+      );
+    }
+
+    // ─── Step 1 ───────────────────────────────────────────────────────────────
+    function Step1({ amount, setAmount, onNext }) {
+      const cuota = calcCuota(amount, DEFAULT_WEEKS);
+      const pct = ((amount - MIN) / (MAX - MIN)) * 100;
+
+      return (
+        <div>
+          {/* Header card */}
+          <div style={{
+            background: "linear-gradient(135deg, #4B5FD6 0%, #6B7FE8 100%)",
+            borderRadius: 20, padding: "20px 20px 24px", marginBottom: 16,
+            color: "#fff"
+          }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
+              <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.85 }}>Hasta ${MAX.toLocaleString("es-MX")} disponibles</span>
+              <span style={{ fontSize: 20 }}>💵</span>
+            </div>
+            <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.7, marginBottom: 16 }}>Elegí tu monto</div>
+
+            {/* Amount display */}
+            <div style={{ textAlign: "center", marginBottom: 20 }}>
+              <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.7, marginBottom: 4 }}>Recibís hoy</div>
+              <div style={{ fontSize: 42, fontWeight: 700, letterSpacing: -1, lineHeight: 1 }}>
+                ${amount.toLocaleString("es-MX")}
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.7, marginTop: 4 }}>MXN</div>
+            </div>
+
+            {/* Slider */}
+            <div style={{ position: "relative" }}>
+              <input
+                type="range" min={MIN} max={MAX} step={100} value={amount}
+                onChange={e => setAmount(Number(e.target.value))}
+                style={{ width: "100%", accentColor: "#fff", cursor: "pointer" }}
+              />
+              <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+                <span style={{ fontSize: 11, opacity: 0.6 }}>${MIN.toLocaleString("es-MX")}</span>
+                <span style={{ fontSize: 11, opacity: 0.6 }}>${MAX.toLocaleString("es-MX")}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Weekly payment row */}
+          <div style={{
+            background: "#fff", borderRadius: 16, padding: "14px 16px",
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+            marginBottom: 12, boxShadow: "0 1px 6px rgba(0,0,0,0.06)"
+          }}>
+            <span style={{ fontSize: 14, color: "#8E8E93", fontWeight: 500 }}>Pago semanal estimado</span>
+            <span style={{ fontSize: 16, fontWeight: 700, color: "#1A1A2E" }}>
+              ${cuota.toFixed(2)} / sem
+            </span>
+          </div>
+
+          {/* Notice pill */}
+          <div style={{
+            background: "#EEEEF6", borderRadius: 9999, padding: "10px 16px",
+            display: "flex", alignItems: "center", gap: 8, marginBottom: 24
+          }}>
+            <span style={{ fontSize: 15 }}>⚠️</span>
+            <span style={{ fontSize: 12, color: "#4B5FD6", fontWeight: 500 }}>
+              Los pagos se descuentan de tu nómina semanalmente
+            </span>
+          </div>
+
+          {/* CTA */}
+          <button
+            onClick={onNext}
+            style={{
+              width: "100%", background: "#4B5FD6", color: "#fff",
+              border: "none", borderRadius: 14, padding: "16px",
+              fontSize: 16, fontWeight: 600, cursor: "pointer",
+              boxShadow: "0 4px 16px rgba(75,95,214,0.35)",
+              transition: "opacity 0.2s"
+            }}
+            onMouseEnter={e => e.target.style.opacity = 0.9}
+            onMouseLeave={e => e.target.style.opacity = 1}
+          >
+            Continuar
+          </button>
+        </div>
+      );
+    }
+
+    // ─── Step 2 ───────────────────────────────────────────────────────────────
+    function Step2({ amount, weeks, setWeeks, onNext, onBack }) {
+      const plans = [4, 8, 12];
+
+      return (
+        <div>
+          <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer", color: "#4B5FD6", fontSize: 14, fontWeight: 600, marginBottom: 16, padding: 0 }}>
+            ← Volver
+          </button>
+          <div style={{ fontSize: 20, fontWeight: 700, color: "#1A1A2E", marginBottom: 6 }}>¿Cómo querés pagarlo?</div>
+          <div style={{ fontSize: 14, color: "#8E8E93", marginBottom: 20 }}>
+            Elegí la cantidad de cuotas para tu préstamo de ${amount.toLocaleString("es-MX")} MXN
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: 20 }}>
+            {plans.map(w => {
+              const cuota = calcCuota(amount, w);
+              const total = cuota * w;
+              const selected = w === weeks;
+              return (
+                <div key={w} onClick={() => setWeeks(w)} style={{
+                  background: selected ? "#EEF0FF" : "#fff",
+                  border: `2px solid ${selected ? "#4B5FD6" : "#E5E7EB"}`,
+                  borderRadius: 14, padding: "14px 16px", cursor: "pointer",
+                  display: "flex", alignItems: "center", justifyContent: "space-between",
+                  transition: "all 0.2s"
+                }}>
+                  <div>
+                    <div style={{ fontSize: 15, fontWeight: 700, color: "#1A1A2E" }}>{w} semanas</div>
+                    <div style={{ fontSize: 12, color: "#8E8E93", marginTop: 2 }}>Total: ${total.toFixed(2)}</div>
+                  </div>
+                  <div style={{ textAlign: "right" }}>
+                    <div style={{ fontSize: 18, fontWeight: 700, color: selected ? "#4B5FD6" : "#1A1A2E" }}>
+                      ${cuota.toFixed(2)}
+                    </div>
+                    <div style={{ fontSize: 11, color: "#8E8E93" }}>/ sem</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <button
+            onClick={onNext}
+            style={{
+              width: "100%", background: "#4B5FD6", color: "#fff",
+              border: "none", borderRadius: 14, padding: "16px",
+              fontSize: 16, fontWeight: 600, cursor: "pointer",
+              boxShadow: "0 4px 16px rgba(75,95,214,0.35)"
+            }}
+          >
+            Continuar
+          </button>
+        </div>
+      );
+    }
+
+    // ─── Step 3 ───────────────────────────────────────────────────────────────
+    function Step3({ amount, weeks, onNext, onBack }) {
+      const cuota = calcCuota(amount, weeks);
+      const total = cuota * weeks;
+      const interest = (total - amount) / (1 + IVA);
+      const ivaAmt = interest * IVA;
+      const [tableOpen, setTableOpen] = useState(false);
+
+      const rows = Array.from({ length: weeks }, (_, i) => {
+        const saldoInicial = amount * Math.pow(1 + WEEKLY_RATE, i) - cuota / (1 + IVA) * ((Math.pow(1 + WEEKLY_RATE, i) - 1) / WEEKLY_RATE);
+        const interes = saldoInicial * WEEKLY_RATE;
+        const ivaRow = interes * IVA;
+        const capital = cuota / (1 + IVA) - interes;
+        const saldoFinal = saldoInicial - capital;
+        return { sem: i + 1, saldoInicial, interes, ivaRow, capital, cuota, saldoFinal: Math.max(0, saldoFinal) };
+      });
+
+      return (
+        <div>
+          <button onClick={onBack} style={{ background: "none", border: "none", cursor: "pointer", color: "#4B5FD6", fontSize: 14, fontWeight: 600, marginBottom: 16, padding: 0 }}>
+            ← Volver
+          </button>
+          <div style={{ fontSize: 20, fontWeight: 700, color: "#1A1A2E", marginBottom: 16 }}>Resumen del crédito</div>
+
+          <div style={{ background: "#fff", borderRadius: 16, padding: 16, marginBottom: 12, boxShadow: "0 1px 6px rgba(0,0,0,0.06)" }}>
+            {[
+              ["Capital solicitado", `$${amount.toLocaleString("es-MX")}`],
+              ["Interés total", `$${interest.toFixed(2)}`],
+              ["IVA sobre interés", `$${ivaAmt.toFixed(2)}`],
+              ["Total a pagar", `$${total.toFixed(2)}`],
+              ["Cuota semanal", `$${cuota.toFixed(2)}`],
+              ["Plazo", `${weeks} semanas`],
+              ["CAT", ">400% sin IVA"],
+              ["TNA", "150%"],
+            ].map(([label, val]) => (
+              <div key={label} style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, marginBottom: 10, borderBottom: "1px solid #F2F2F7" }}>
+                <span style={{ fontSize: 13, color: "#8E8E93" }}>{label}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: "#1A1A2E" }}>{val}</span>
+              </div>
+            ))}
+          </div>
+
+          <button onClick={() => setTableOpen(v => !v)} style={{
+            width: "100%", background: "#F2F2F7", border: "none", borderRadius: 12,
+            padding: "12px 16px", fontSize: 13, fontWeight: 600, color: "#4B5FD6",
+            cursor: "pointer", marginBottom: 12
+          }}>
+            {tableOpen ? "Ocultar" : "Ver"} tabla de amortización
+          </button>
+
+          {tableOpen && (
+            <div style={{ background: "#fff", borderRadius: 16, overflow: "auto", marginBottom: 12, fontSize: 11 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ background: "#F2F2F7" }}>
+                    {["Sem.", "Saldo ini.", "Interés", "IVA", "Capital", "Pago", "Saldo fin."].map(h => (
+                      <th key={h} style={{ padding: "8px 6px", textAlign: "right", fontWeight: 600, color: "#8E8E93", whiteSpace: "nowrap" }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(r => (
+                    <tr key={r.sem} style={{ borderTop: "1px solid #F2F2F7" }}>
+                      <td style={{ padding: "8px 6px", textAlign: "right", color: "#1A1A2E", fontWeight: 600 }}>{r.sem}</td>
+                      <td style={{ padding: "8px 6px", textAlign: "right", color: "#8E8E93" }}>${r.saldoInicial.toFixed(0)}</td>
+                      <td style={{ padding: "8px 6px", textAlign: "right", color: "#8E8E93" }}>${r.interes.toFixed(2)}</td>
+                      <td style={{ padding: "8px 6px", textAlign: "right", color: "#8E8E93" }}>${r.ivaRow.toFixed(2)}</td>
+                      <td style={{ padding: "8px 6px", textAlign: "right", color: "#8E8E93" }}>${r.capital.toFixed(2)}</td>
+                      <td style={{ padding: "8px 6px", textAlign: "right", color: "#1A1A2E", fontWeight: 600 }}>${r.cuota.toFixed(2)}</td>
+                      <td style={{ padding: "8px 6px", textAlign: "right", color: "#8E8E93" }}>${r.saldoFinal.toFixed(0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <button
+            onClick={onNext}
+            style={{
+              width: "100%", background: "#5BC4B0", color: "#fff",
+              border: "none", borderRadius: 14, padding: "16px",
+              fontSize: 16, fontWeight: 600, cursor: "pointer",
+              boxShadow: "0 4px 16px rgba(91,196,176,0.35)"
+            }}
+          >
+            Aceptar crédito
+          </button>
+        </div>
+      );
+    }
+
+    // ─── Success ──────────────────────────────────────────────────────────────
+    function Success({ amount, weeks }) {
+      const cuota = calcCuota(amount, weeks);
+      return (
+        <div style={{ textAlign: "center" }}>
+          <div style={{ position: "relative", display: "inline-flex", marginBottom: 24, marginTop: 8 }}>
+            <div style={{
+              width: 72, height: 72, borderRadius: "50%", background: "#5BC4B0",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              fontSize: 32, position: "relative", zIndex: 1
+            }}>✓</div>
+            <div style={{
+              position: "absolute", inset: -8, borderRadius: "50%",
+              background: "rgba(91,196,176,0.2)", animation: "ping 1.5s ease-out infinite"
+            }} />
+          </div>
+          <div style={{ fontSize: 22, fontWeight: 700, color: "#1A1A2E", marginBottom: 8 }}>¡Tu crédito fue aprobado!</div>
+          <div style={{ fontSize: 14, color: "#8E8E93", marginBottom: 24 }}>
+            El dinero será acreditado en tu cuenta en breve.
+          </div>
+          <div style={{ background: "#fff", borderRadius: 16, padding: 16, boxShadow: "0 1px 6px rgba(0,0,0,0.06)", textAlign: "left" }}>
+            {[
+              ["Monto acreditado", `$${amount.toLocaleString("es-MX")} MXN`],
+              ["Cuota semanal", `$${cuota.toFixed(2)}`],
+              ["Plazo", `${weeks} semanas`],
+            ].map(([label, val]) => (
+              <div key={label} style={{ display: "flex", justifyContent: "space-between", paddingBottom: 10, marginBottom: 10, borderBottom: "1px solid #F2F2F7" }}>
+                <span style={{ fontSize: 13, color: "#8E8E93" }}>{label}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: "#1A1A2E" }}>{val}</span>
+              </div>
+            ))}
+          </div>
+          <div style={{ fontSize: 12, color: "#8E8E93", marginTop: 16 }}>
+            Te notificaremos cuando el dinero esté disponible · Humand Préstamos
+          </div>
+        </div>
+      );
+    }
+
+    // ─── App ──────────────────────────────────────────────────────────────────
+    function App() {
+      const [step, setStep] = useState(1);
+      const [amount, setAmount] = useState(DEFAULT_AMOUNT);
+      const [weeks, setWeeks] = useState(DEFAULT_WEEKS);
+
+      return (
+        <div style={{ minHeight: "100vh", background: "#F2F2F7", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "24px 16px" }}>
+          <div style={{ width: "100%", maxWidth: 400 }}>
+            {/* Header */}
+            <div style={{ textAlign: "center", marginBottom: 24 }}>
+              <div style={{ fontSize: 22, fontWeight: 700, color: "#1A1A2E" }}>Humand Préstamos</div>
+            </div>
+
+            {step < 4 && <Steps current={step} />}
+
+            {step === 1 && <Step1 amount={amount} setAmount={setAmount} onNext={() => setStep(2)} />}
+            {step === 2 && <Step2 amount={amount} weeks={weeks} setWeeks={setWeeks} onNext={() => setStep(3)} onBack={() => setStep(1)} />}
+            {step === 3 && <Step3 amount={amount} weeks={weeks} onNext={() => setStep(4)} onBack={() => setStep(2)} />}
+            {step === 4 && <Success amount={amount} weeks={weeks} />}
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    input[type=range] { -webkit-appearance: none; height: 4px; border-radius: 9999px; outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.2); cursor: pointer; }
+    @keyframes ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.8); opacity: 0; } }
+  </style>
+</body>
+</html>

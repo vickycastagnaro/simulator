@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Humand Préstamos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body style="background:#F2F2F7; font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    function SinOferta() {
+      return (
+        <div style={{ minHeight: "100vh", background: "#F2F2F7", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "24px 16px" }}>
+          <div style={{ width: "100%", maxWidth: 400 }}>
+
+            {/* Header */}
+            <div style={{ textAlign: "center", marginBottom: 24 }}>
+              <div style={{ fontSize: 22, fontWeight: 700, color: "#1A1A2E" }}>Humand Préstamos</div>
+            </div>
+
+            {/* Step bar — all gray */}
+            <div style={{ display: "flex", gap: 6, marginBottom: 24 }}>
+              {[1, 2, 3].map(i => (
+                <div key={i} style={{ flex: 1, height: 4, borderRadius: 9999, background: "#E5E5EA" }} />
+              ))}
+            </div>
+
+            {/* No-offer message card */}
+            <div style={{
+              background: "#fff", borderRadius: 20, padding: "28px 20px",
+              textAlign: "center", marginBottom: 16,
+              boxShadow: "0 2px 12px rgba(0,0,0,0.07)"
+            }}>
+              <div style={{
+                width: 56, height: 56, borderRadius: "50%",
+                background: "#F2F2F7", display: "flex", alignItems: "center",
+                justifyContent: "center", fontSize: 26, margin: "0 auto 16px"
+              }}>🔒</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: "#1A1A2E", marginBottom: 8 }}>
+                No tenés una oferta disponible
+              </div>
+              <div style={{ fontSize: 14, color: "#8E8E93", lineHeight: 1.5 }}>
+                En este momento no contás con un crédito pre-aprobado.
+                Podés volver a consultar más adelante.
+              </div>
+            </div>
+
+            {/* Disabled header card */}
+            <div style={{
+              background: "linear-gradient(135deg, #AEAEBF 0%, #C5C5D4 100%)",
+              borderRadius: 20, padding: "20px 20px 24px", marginBottom: 16,
+              color: "#fff", opacity: 0.75
+            }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 4 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, opacity: 0.85 }}>— disponibles</span>
+                <span style={{ fontSize: 20, filter: "grayscale(1)" }}>💵</span>
+              </div>
+              <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.7, marginBottom: 16 }}>Elegí tu monto</div>
+
+              {/* Disabled amount display */}
+              <div style={{ textAlign: "center", marginBottom: 20 }}>
+                <div style={{ fontSize: 13, fontWeight: 500, opacity: 0.7, marginBottom: 4 }}>Recibís hoy</div>
+                <div style={{ fontSize: 42, fontWeight: 700, letterSpacing: -1, lineHeight: 1, opacity: 0.5 }}>
+                  $ —
+                </div>
+              </div>
+
+              {/* Disabled slider */}
+              <div>
+                <input
+                  type="range" min={1000} max={4543} step={100} value={2500}
+                  disabled
+                  style={{ width: "100%", cursor: "not-allowed", opacity: 0.4 }}
+                />
+                <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+                  <span style={{ fontSize: 11, opacity: 0.5 }}>$1,000</span>
+                  <span style={{ fontSize: 11, opacity: 0.5 }}>$4,543</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Disabled weekly payment row */}
+            <div style={{
+              background: "#fff", borderRadius: 16, padding: "14px 16px",
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              marginBottom: 12, boxShadow: "0 1px 6px rgba(0,0,0,0.06)", opacity: 0.5
+            }}>
+              <span style={{ fontSize: 14, color: "#8E8E93", fontWeight: 500 }}>Pago semanal estimado</span>
+              <span style={{ fontSize: 16, fontWeight: 700, color: "#AEAEBF" }}>$ —</span>
+            </div>
+
+            {/* Disabled notice pill */}
+            <div style={{
+              background: "#EBEBF0", borderRadius: 9999, padding: "10px 16px",
+              display: "flex", alignItems: "center", gap: 8, marginBottom: 24, opacity: 0.5
+            }}>
+              <span style={{ fontSize: 15, filter: "grayscale(1)" }}>⚠️</span>
+              <span style={{ fontSize: 12, color: "#AEAEBF", fontWeight: 500 }}>
+                Los pagos se descuentan de tu nómina semanalmente
+              </span>
+            </div>
+
+            {/* Disabled CTA */}
+            <button
+              disabled
+              style={{
+                width: "100%", background: "#C5C5D4", color: "#fff",
+                border: "none", borderRadius: 14, padding: "16px",
+                fontSize: 16, fontWeight: 600, cursor: "not-allowed",
+                opacity: 0.6
+              }}
+            >
+              Continuar
+            </button>
+
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<SinOferta />);
+  </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    input[type=range] { -webkit-appearance: none; height: 4px; border-radius: 9999px; outline: none; background: #ccc; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: #bbb; cursor: not-allowed; }
+  </style>
+</body>
+</html>
